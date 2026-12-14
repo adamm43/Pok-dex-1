@@ -39,7 +39,8 @@ const STAT_LABELS = {
  * @returns {string}
  */
 function formatNumber(id) {
-  // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatNumber ».
+  let numberString = id.toString().padStart(3, "0");
+  return numberString;
 }
 
 /**
@@ -61,7 +62,8 @@ function formatNumber(id) {
  * @returns {string}
  */
 function getFrenchName(names) {
-  // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getFrenchName ».
+  const frenchNameObj = names.find(nameObj => nameObj.language === "fr");
+  return frenchNameObj ? frenchNameObj.name : ""; // condition ? valeurSiVrai : valeurSiFaux;
 }
 
 /**
@@ -86,7 +88,7 @@ function getFrenchName(names) {
  * @returns {string}
  */
 function getImage(sprites) {
-  // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getImage ».
+  return sprites.other["official-artwork"].front_default;
 }
 
 // ---------- ★★ Une fonction par champ, puis l'assemblage ----------
@@ -106,7 +108,8 @@ function getImage(sprites) {
  * @returns {string}
  */
 function formatHeight(decimeters) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
+  let meters = decimeters / 10;
+  return meters.toFixed(1).replace('.', ',') + ' m'; // toFixed(1) ensures one decimal place
 }
 
 /**
@@ -124,7 +127,8 @@ function formatHeight(decimeters) {
  * @returns {string}
  */
 function formatWeight(hectograms) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
+  let kilograms = hectograms / 10;
+  return kilograms.toFixed(1).replace('.',',') + ' kg'
 }
 
 /**
@@ -152,8 +156,16 @@ function formatWeight(hectograms) {
  * @returns {string}
  */
 function getDescription(descriptions) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getDescription ».
+  const frenchDescriptions = descriptions.filter(desc => desc.language === "fr");
+  if (frenchDescriptions.length === 0) {
+    return "";
+  }
+
+  // Replace line breaks and form feeds with a space
+  return frenchDescriptions.at(-1).flavor_text.replace(/\s+/g, ' ').trim();
+
 }
+
 
 /**
  * ★★ getTypes : les types du Pokémon, avec leur nom français.
@@ -179,7 +191,10 @@ function getDescription(descriptions) {
  * @returns {{key: string, label: string}[]}
  */
 function getTypes(rawTypes, typesList) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getTypes et getAbilities ».
+  return rawTypes.map(type => {
+    const typeInfo = typesList.find(t => t.name === type.type);
+    return { key: type.type, label: typeInfo ? typeInfo.names.fr : "" };
+  });
 }
 
 /**
@@ -207,7 +222,10 @@ function getTypes(rawTypes, typesList) {
  * @returns {string[]}
  */
 function getAbilities(rawAbilities, abilitiesList) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getTypes et getAbilities ».
+  return rawAbilities.map(ability => {
+    const abilityInfo = abilitiesList.find(a => a.name === ability.ability);
+    return abilityInfo ? abilityInfo.names.fr : "";
+  });
 }
 
 /**
@@ -237,7 +255,13 @@ function getAbilities(rawAbilities, abilitiesList) {
  * @returns {{key: string, label: string, value: number}[]}
  */
 function getStats(rawStats) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getStats ».
+  return rawStats.map(stat => {
+    return {
+      key: stat.stat,
+      label: STAT_LABELS[stat.stat],
+      value: stat.base_stat
+    };
+  });
 }
 
 /**
@@ -276,15 +300,15 @@ function toPokemon(rawPokemon, typesList, abilitiesList) {
   // Pourquoi et indices : page de l'étape 1, section « toPokemon ».
   return {
     id: rawPokemon.id,
-    number: '', // TODO formatNumber
-    name: '', // TODO getFrenchName
-    types: [], // TODO getTypes
-    height: '', // TODO formatHeight
-    weight: '', // TODO formatWeight
-    abilities: [], // TODO getAbilities
-    description: '', // TODO getDescription
-    image: '', // TODO getImage
-    stats: [], // TODO getStats
+    number: formatNumber(rawPokemon.id),
+    name: getFrenchName(rawPokemon.names),
+    types: getTypes(rawPokemon.types, typesList),
+    height: formatHeight(rawPokemon.height),
+    weight: formatWeight(rawPokemon.weight),
+    abilities: getAbilities(rawPokemon.abilities, abilitiesList),
+    description: getDescription(rawPokemon.flavor_text_entries),
+    image: getImage(rawPokemon.sprites),
+    stats: getStats(rawPokemon.stats),
   };
 }
 
@@ -311,7 +335,12 @@ function toPokemon(rawPokemon, typesList, abilitiesList) {
  * @returns {Promise<any>}
  */
 async function fetchJson(fileName) {
-  // TODO ★★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « fetchJson ».
+  const response = await fetch(DATA_URL + fileName);
+  if (!response.ok) {
+    throw new Error(`Impossible de charger ${fileName}`);
+  }
+
+  return await response.json();
 }
 
 /**
@@ -333,8 +362,15 @@ async function fetchJson(fileName) {
  * @returns {Promise<Pokemon[]>}
  */
 async function loadPokedex() {
-  // TODO ★★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « loadPokedex ».
-  return [];
+  const [rawPokemons, typesList, abilitiesList] = await Promise.all([
+    fetchJson("pokemons.json"),
+    fetchJson("types.json"),
+    fetchJson("abilities.json"),
+  ]);
+
+  return rawPokemons.map(rawPokemon =>
+    toPokemon(rawPokemon, typesList, abilitiesList)
+  );
 }
 
 /**
