@@ -337,7 +337,7 @@ function toPokemon(rawPokemon, typesList, abilitiesList) {
 async function fetchJson(fileName) {
   const response = await fetch(DATA_URL + fileName);
   if (!response.ok) {
-    throw new Error(`Impossible de charger ${filename}`);
+    throw new Error(`Impossible de charger ${fileName}`);
   }
 
   return await response.json();
