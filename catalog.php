@@ -1,20 +1,22 @@
 <?php
-// Étape 4 : une première page PHP. Le serveur fabrique le HTML, le navigateur ne reçoit que le résultat.
-// Niveaux : ★ facile, ★★ moyen. Fais les TODO dans l'ordre de leurs numéros : 1, 2 et 3 (★), puis 4 et 5 (★★).
+
+// Étape 5 : les Pokémon viennent maintenant de la base de données.
+
+require __DIR__ . '/src/db.php';
+require __DIR__ . '/src/pokemon.php';
 
 $pageTitle = 'Catalogue';
 
-// Écrits à la main pour l'instant : à l'étape 5, les Pokémon viendront de la base de données.
-$pokemons = [
-    ['id' => 1, 'name' => 'Bulbizarre', 'type' => 'Plante'],
-    ['id' => 4, 'name' => 'Salamèche', 'type' => 'Feu'],
-    ['id' => 7, 'name' => 'Carapuce', 'type' => 'Eau'],
-    ['id' => 25, 'name' => 'Pikachu', 'type' => 'Électrik'],
-];
+$db = getDb();
 
-// TODO 4 ★★ À toi de jouer : colle ici le haut de la page (partials/header.php). Pourquoi, découpage et indices : page de l'étape 4, section « TODO 4 ».
+$pokemons = findAllPokemons($db);
+
 require __DIR__ . '/partials/header.php';
+
 ?>
+
+
+
 <p class="status"><?= count($pokemons) ?> Pokémon</p>
 <ul class="grid">
   <?php foreach ($pokemons as $pokemon) :?>
