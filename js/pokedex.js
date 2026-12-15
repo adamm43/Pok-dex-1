@@ -76,6 +76,8 @@ function createCard(pokemon) {
   card.className = 'card';
   card.dataset.id = pokemon.id;
   card.append(number, image, name);
+  // Étape 3 : une carte déjà dans l'équipe garde sa marque.
+  card.classList.toggle('card-in-team', isInTeam(pokemon.id));
 
   const item = document.createElement('li');
   item.append(card);
@@ -310,7 +312,7 @@ function showDetail(id) {
   currentPokemon = pokemon;
 
   // La couleur de la fiche vient du type principal.
-  document.querySelector('#view-detail').dataset.type = pokemon.types[0].key;
+  document.querySelector('#view-detail').dataset.type = pokemon.types[0]?.key ?? '';
 
   // Les textes et l'image.
   document.querySelector('#detail-name').textContent = pokemon.name;
