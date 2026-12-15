@@ -2,19 +2,28 @@
 const TEAM_MAX = 6;
 let team = [];
 
-// Vérifie si un Pokémon est déjà dans l'équipe.
+// ★ Vérifie si un Pokémon est déjà dans l'équipe.
 function isInTeam(id) {
   return team.includes(id);
 }
 
-// Retire un Pokémon sans modifier l'ordre des autres.
+// ★ Retire un Pokémon sans modifier l'ordre des autres.
 function removeFromTeam(id) {
   team = team.filter(pokemonId => pokemonId !== id);
 }
 
-// Ajoute un Pokémon à l'équipe.
-function addToTeam(pokemon) {
-  if (isInTeam(pokemon.id)) {
+// ★★ Ajoute un Pokémon à l'équipe.
+function addToTeam(id) {
+  const pokemon = allPokemons.find(p => p.id === id);
+
+  if (!pokemon) {
+    return {
+      ok: false,
+      message: 'Pokémon introuvable.'
+    };
+  }
+
+  if (isInTeam(id)) {
     return {
       ok: false,
       message: `${pokemon.name} est déjà dans votre équipe.`
@@ -28,7 +37,7 @@ function addToTeam(pokemon) {
     };
   }
 
-  team.push(pokemon.id);
+  team.push(id);
 
   return {
     ok: true,
@@ -67,7 +76,7 @@ function updateTeamButton(pokemon) {
   }
 }
 
-// Affiche l'équipe et actualise les compteurs.
+// ★★★ Affiche l'équipe et actualise les compteurs.
 function renderTeam() {
   document.querySelector('#team-count').textContent = team.length;
   document.querySelector('#team-count-badge').textContent = team.length;
@@ -113,7 +122,7 @@ function setupTeam() {
       renderTeam();
       updateTeamButton(currentPokemon);
     } else {
-      const result = addToTeam(currentPokemon);
+      const result = addToTeam(currentPokemon.id);
 
       renderTeam();
       updateTeamButton(currentPokemon);
@@ -142,10 +151,60 @@ function setupTeam() {
 }
 
 // Crée un emplacement contenant un Pokémon.
-// Garde ici la fonction createSlot fournie par ton professeur.
+function createSlot(pokemon) {
+  const slot = document.createElement('li');
+  slot.className = 'slot';
+
+  const image = document.createElement('img');
+  image.className = 'slot-image';
+  image.src = pokemon.image;
+  image.alt = pokemon.name;
+
+  const text = document.createElement('div');
+  text.className = 'slot-text';
+
+  const number = document.createElement('span');
+  number.className = 'slot-number';
+  number.textContent = `#${pokemon.number}`;
+
+  const name = document.createElement('span');
+  name.className = 'slot-name';
+  name.textContent = pokemon.name;
+
+  const type = document.createElement('span');
+  type.className = 'type-pill slot-type';
+
+  if (pokemon.types.length > 0) {
+    type.dataset.type = pokemon.types[0].key;
+    type.textContent = pokemon.types[0].label;
+  }
+
+  text.append(number, name, type);
+
+  const removeButton = document.createElement('button');
+  removeButton.className = 'slot-remove';
+  removeButton.type = 'button';
+  removeButton.dataset.id = pokemon.id;
+  removeButton.textContent = '×';
+  removeButton.setAttribute(
+    'aria-label',
+    `Retirer ${pokemon.name} de l'équipe`
+  );
+
+  slot.append(image, text, removeButton);
+
+  return slot;
+}
 
 // Crée un emplacement vide.
-// Garde ici la fonction createEmptySlot fournie par ton professeur.
+function createEmptySlot() {
+  const slot = document.createElement('li');
+
+  slot.className = 'slot slot-empty';
+  slot.textContent = 'Emplacement libre';
+
+  return slot;
+}
 
 // Génère le résumé de l'équipe.
 function renderSummary(members) {
