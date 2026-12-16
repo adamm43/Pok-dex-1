@@ -3,15 +3,12 @@
 
 require __DIR__ . '/src/db.php';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
-    $id = filter_var($_POST['id'], FILTER_VALIDATE_INT);
-
-    if ($id !== false && $id > 0) {
-        $db = getDB();
-
-        $stmt = $db->prepare('DELETE FROM team WHERE id = ?');
-        $stmt->execute([$id]);
-    }
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Une requête préparée : l'id vient du formulaire. Les membres partent avec l'équipe (ON DELETE CASCADE).
+    $statement = getDb()->prepare('DELETE FROM team WHERE id = :id');
+    $statement->execute(['id' => (int) filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT)]);
 }
+
+// Fourni : retour à la liste (avec le message seulement si la requête était un POST).
 header('Location: my-teams.php' . ($_SERVER['REQUEST_METHOD'] === 'POST' ? '?deleted=1' : ''));
 exit;

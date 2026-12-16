@@ -20,7 +20,6 @@ function getDb(): PDO
     static $pdo = null;
     if ($pdo === null) {
         $config = require __DIR__ . '/../config.php';
-        // TODO 1 ★ À toi de jouer : complète l'adresse de connexion (le DSN). Remplace chaque … par le nom du morceau, sur le modèle de host, puis supprime la ligne throw. Pourquoi, découpage et indices : page de l'étape 5, section « TODO 1 ».
         $dsn = "mysql:host={$config['host']};port={$config['port']};dbname={$config['dbname']};charset=utf8mb4";
         $pdo = new PDO($dsn, $config['user'], $config['password'], [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
