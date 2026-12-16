@@ -28,8 +28,15 @@ function getTeam(): array
  */
 function findPokemonName(PDO $db, int $id): ?string
 {
-    // TODO 3 ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 6, section « TODO 3 ».
-    return null;
+    $stmt = $db->prepare(
+        'SELECT name FROM pokemon WHERE id = :id'
+    );
+
+    $stmt->execute(['id' => $id]);
+
+    $name = $stmt->fetchColumn();
+
+    return $name !== false ? $name : null;
 }
 
 /**
@@ -50,9 +57,41 @@ function findPokemonName(PDO $db, int $id): ?string
  */
 function addToTeam(PDO $db, int $id): array
 {
-    // TODO 4 ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 6, section « TODO 4 ».
-    // TODO 6 ★★ À toi de jouer (après le TODO 5) : les deux règles de lundi. Pourquoi, découpage et indices : page de l'étape 6, section « TODO 6 ».
-    return ['ok' => false, 'message' => "Étape 6 : l'ajout est à écrire dans src/team.php (fonction addToTeam)."];
+    $name = findPokemonName($db, $id);
+
+    if ($name === null) {
+        return [
+            'ok' => false,
+            'message' => "Ce Pokémon n'existe pas."
+        ];
+    }
+
+    $team = getTeam();
+
+    if (in_array($id, $team, true)) {
+        return [
+            'ok' => false,
+            'message' => "$name est déjà dans votre équipe."
+        ];
+    }
+
+    // TODO 6: Vérifier la limite de 6 Pokémon
+    if (count($team) >= TEAM_MAX) {
+        return [
+            'ok' => false,
+            'message' => "Équipe complète (6/6) : retirez un Pokémon depuis Mon équipe."
+        ];
+    }
+
+
+    $team[] = $id;
+
+    $_SESSION['team'] = $team;
+
+    return [
+        'ok' => true,
+        'message' => "$name rejoint votre équipe !"
+    ];
 }
 
 /**
@@ -68,5 +107,12 @@ function addToTeam(PDO $db, int $id): array
  */
 function removeFromTeam(int $id): void
 {
-    // TODO 5 ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 6, section « TODO 5 ».
+    $team = getTeam();
+
+    $team = array_filter(
+        $team,
+        fn($pokemonId) => $pokemonId !== $id
+    );
+
+    $_SESSION['team'] = array_values($team);
 }
