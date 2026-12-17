@@ -17,7 +17,13 @@ services:
       - ./database:/docker-entrypoint-initdb.d:ro
   # TODO ★ step 9 « L'application en compose » : a service app, built from the Dockerfile,
   #   on the port 8080, with the settings of the database (DB_HOST, DB_PASSWORD).
-
+  app:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: pokedex
 # TODO ★★ step 8 « La base en compose » : declare the volume here.
 volumes:
   pokedex-data:
